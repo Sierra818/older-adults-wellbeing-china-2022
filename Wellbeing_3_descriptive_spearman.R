@@ -777,7 +777,7 @@ for (i in seq_len(k)) {
       x = labels[vars[j]],
       y = labels[vars[i]],
       rho = rho[i, j],
-      annotation = paste0(sprintf("%.2f", rho[i, j]), stars),
+      annotation = ifelse(i == j, sprintf("%.2f", rho[i, j]), ifelse(stars == "", sprintf("%.2f", rho[i, j]), paste0(sprintf("%.2f", rho[i, j]), "\n", stars))),
       diagonal = i == j,
       stringsAsFactors = FALSE
     )
@@ -790,7 +790,7 @@ plot_df$y <- factor(plot_df$y, levels = rev(unname(labels[vars])))
 breaks <- seq(-1, 1, by = 0.25)
 p <- ggplot(plot_df, aes(x = x, y = y, fill = rho)) +
   geom_tile(width = 0.98, height = 0.98, colour = "#9A9A9A", linewidth = 0.22) +
-  geom_text(aes(label = annotation, colour = diagonal), size = 2.35, family = "sans") +
+  geom_text(aes(label = annotation, colour = diagonal), size = 2.75, lineheight = 0.78, family = "sans") +
   scale_colour_manual(values = c(`FALSE` = "#111111", `TRUE` = "#FFFFFF"), guide = "none") +
   scale_fill_gradient2(
     name = "Spearman’s ρ",
@@ -804,25 +804,25 @@ p <- ggplot(plot_df, aes(x = x, y = y, fill = rho)) +
     guide = guide_colourbar(
       title.position = "top",
       title.hjust = 0.5,
-      barwidth = grid::unit(0.45, "cm"),
-      barheight = grid::unit(8.6, "cm"),
+      barwidth = grid::unit(9, "cm"),
+      barheight = grid::unit(0.42, "cm"),
       ticks.colour = "white"
     )
   ) +
   scale_x_discrete(position = "bottom", expand = c(0, 0)) +
   scale_y_discrete(expand = c(0, 0)) +
   coord_fixed() +
-  labs(x = "Variables", y = "Variables") +
-  theme_minimal(base_family = "sans", base_size = 10) +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_family = "sans", base_size = 11) +
   theme(
-    axis.title = element_text(size = 11),
-    axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1, size = 9.5),
-    axis.text.y = element_text(size = 9.5),
+    axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1, size = 11),
+    axis.text.y = element_text(size = 11),
     panel.grid = element_blank(),
-    legend.position = "right",
-    legend.title = element_text(size = 10),
-    legend.text = element_text(size = 8.5),
-    plot.margin = margin(10, 10, 10, 10)
+    legend.position = "bottom",
+    legend.direction = "horizontal",
+    legend.title = element_text(size = 11),
+    legend.text = element_text(size = 9.5),
+    plot.margin = margin(5, 10, 5, 10)
   )
 
 png_path <- file.path(out_dir, "Figure_Spearman_Heatmap_3914.png")
@@ -831,11 +831,11 @@ tiff_path <- file.path(out_dir, "Figure_Spearman_Heatmap_3914.tiff")
 pdf_path <- file.path(out_dir, "Figure_Spearman_Heatmap_3914.pdf")
 
 # Double-column width (~180 mm), suitable for the HSSC figure limits.
-ggsave(png_path, p, width = 7.1, height = 6.5, units = "in", dpi = 600,
+ggsave(png_path, p, width = 7.1, height = 7.2, units = "in", dpi = 600,
        device = ragg::agg_png, bg = "white")
-ggsave(svg_path, p, width = 7.1, height = 6.5, units = "in",
+ggsave(svg_path, p, width = 7.1, height = 7.2, units = "in",
        device = svglite::svglite, bg = "white")
-ggsave(tiff_path, p, width = 7.1, height = 6.5, units = "in", dpi = 600,
+ggsave(tiff_path, p, width = 7.1, height = 7.2, units = "in", dpi = 600,
        device = ragg::agg_tiff, bg = "white", compression = "lzw")
 system2("sips", c("-s", "format", "pdf", png_path, "--out", pdf_path),
         stdout = FALSE, stderr = FALSE)
