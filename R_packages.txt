@@ -1,0 +1,7 @@
+readxl
+openxlsx
+dplyr
+stringr
+ggplot2
+ragg
+svglite
